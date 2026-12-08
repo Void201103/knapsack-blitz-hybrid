@@ -213,11 +213,18 @@ def _solve_case(items, W, tot_v, tot_w):
 
 
 def main():
+    # The harness mounts the case at /input and /output, and also names
+    # them in the environment (MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR):
+    # in the grader both are /input and /output, while the process driver
+    # used by grade-local passes host temp directories instead, so read
+    # the variables first and fall back to the mount paths.
+    in_dir = os.environ.get('MAKEFUN_INPUT_DIR') or '/input'
+    out_dir = os.environ.get('MAKEFUN_OUTPUT_DIR') or '/output'
     inpath = None
     try:
-        names = os.listdir('/input')
+        names = os.listdir(in_dir)
         if names:
-            inpath = '/input/' + names[0]
+            inpath = in_dir + '/' + names[0]
     except OSError:
         inpath = None
 
@@ -229,8 +236,8 @@ def main():
             data = f.read()
         base = os.path.basename(inpath)
         outname = (base[:-3] + '.out') if base.endswith('.in') else (base + '.out')
-        outpath = '/output/' + outname
-        os.makedirs('/output', exist_ok=True)
+        outpath = out_dir + '/' + outname
+        os.makedirs(out_dir, exist_ok=True)
 
     nums = list(map(int, data.split()))
     if not nums:
